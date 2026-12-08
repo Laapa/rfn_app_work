@@ -17,7 +17,7 @@ import json
 import tango
 
 
-# timeout for ping in connect(), milliseconds
+# таймаут пинга в connect(), миллисекунды
 PING_TIMEOUT_MS = 1000
 
 
@@ -61,8 +61,8 @@ class RfnMonData():
         try:
             for path in devices_path:
                 tango_ds = tango.DeviceProxy(path)
-                # short timeout only for ping, so an unreachable host does not
-                # freeze the window; reads keep the normal Tango timeout
+                # короткий таймаут только на пинг, чтобы недоступный хост не
+                # подвешивал окно; чтение атрибутов идёт с обычным таймаутом Tango
                 normal_timeout = tango_ds.get_timeout_millis()
                 tango_ds.set_timeout_millis(PING_TIMEOUT_MS)
                 tango_ds.ping()
