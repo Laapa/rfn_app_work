@@ -232,7 +232,7 @@ class RfnMonWindow(QMainWindow):
             self.dlines[i] = idlines
             self.curve_keys[i] = keys
 
-            # legend: up to 4 entries per column, as at start
+            # легенда: не больше 4 записей в столбце, как при запуске
             legend = self.guiplots[i].getPlotItem().legend
             if legend is not None and hasattr(legend, "setColumnCount"):
                 legend.setColumnCount(max(1, (len(idlines) - 1) // 4 + 1))
@@ -304,8 +304,8 @@ class RfnMonWindow(QMainWindow):
         for i in range(min(n_read, len(data.y))):
             if data.y[i]:
                 data.y[i].pop()
-        # when the buffer was full, the lists that were not read still keep one
-        # older point at the front: cut every list to the length of xt
+        # если буфер был заполнен, в непрочитанных списках в начале осталась одна
+        # лишняя старая точка: обрезаем все списки до длины xt
         n = len(data.xt)
         for i in range(len(data.y)):
             if len(data.y[i]) > n:
@@ -326,7 +326,7 @@ class RfnMonWindow(QMainWindow):
         lost_text = "\n".join(f"{name}: {reason}" for name, reason in lost_now)
 
         if n_ok == 0:
-            # nobody left to poll: stop monitoring
+            # опрашивать больше некого: останавливаем мониторинг
             self.timer.stop()
             self.state = RfnMonState.Idle
             self.lbl_cav_info.setText("Резонаторы: ---")
@@ -359,7 +359,7 @@ class RfnMonWindow(QMainWindow):
         index   - какой график отрисовывать
         all_dat - список [время, ряды] по каждому резонатору
         """
-        # resonator 0 may be unavailable, so look at the longest time axis
+        # резонатор 0 может быть недоступен, поэтому смотрим на самую длинную ось времени
         if max(len(dat[0]) for dat in all_dat) >= self.x_len:
             self.guiplots[index].enableAutoRange(axis='x', enable=True)
 
@@ -416,7 +416,7 @@ class RfnMonWindow(QMainWindow):
             self.start = datetime.now()
             start_str = self.start.strftime("%Y-%m-%d %H:%M:%S")
 
-            # each active resonator has its own file; inactive ones get None
+            # у каждого доступного резонатора свой файл; у недоступных None
             self.f_names = []
             for r, (name, data) in enumerate(zip(self.res_names, self.datas)):
                 if self.active[r]:
@@ -432,7 +432,7 @@ class RfnMonWindow(QMainWindow):
             self.timer.start(int(self.timer_tick * 1000))
             self.state = RfnMonState.Mon
 
-            # one window for all unavailable resonators, after the timer is started
+            # одно окно на все недоступные резонаторы, уже после запуска таймера
             if failed:
                 self.show_info_window(f"Недоступны резонаторы ({n_all - n_ok} из {n_all}), "
                                       f"мониторинг идёт без них:\n\n{failed_text}")
@@ -478,7 +478,7 @@ class RfnMonWindow(QMainWindow):
     
     def read_file(self):
         if (self.state == RfnMonState.Idle):
-            # several files can be selected: one per resonator
+            # можно выбрать несколько файлов: по одному на резонатор
             fnames = QFileDialog.getOpenFileNames(self, 'Открыть файлы', self.f_dir,
                                                   "Data files (*.dat);;All files (*)")[0]
             if not fnames:
@@ -487,22 +487,22 @@ class RfnMonWindow(QMainWindow):
             n_lines = len(self.data_lines_cfg)
             empty = [[], [[] for _ in range(n_lines)]]
             file_data = [empty for _ in self.res_names]
-            loaded = {}     # resonator name -> file name
-            problems = []   # list of "file: reason"
+            loaded = {}     # имя резонатора -> имя файла
+            problems = []   # список "файл: причина"
             for fname in fnames:
                 base = os.path.basename(fname)
-                # the resonator is the beginning of the file name: "rf2-1e1_2026-10-30_11-07-15.dat"
+                # резонатор - это начало имени файла: "rf2-1e1_2026-10-30_11-07-15.dat"
                 res_name = base.split("_")[0]
                 if res_name not in self.res_names:
                     problems.append(f"{base}: не удалось определить резонатор по имени файла")
                     continue
                 try:
-                    # reading does not depend on the resonator, any data object will do
+                    # чтение не зависит от резонатора, подойдёт любой объект данных
                     xt, y = self.datas[0].read_from_file(fname)
                 except (OSError, ValueError, IndexError) as e:
                     problems.append(f"{base}: не удалось прочитать ({type(e).__name__}: {e})")
                     continue
-                # a file with fewer columns: the missing lines stay empty
+                # в файле меньше столбцов: недостающие линии остаются пустыми
                 while len(y) < n_lines:
                     y.append([])
                 if res_name in loaded:
