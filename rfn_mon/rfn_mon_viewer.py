@@ -552,11 +552,12 @@ class RfnMonWindow(QMainWindow):
 
 DEFAULT_CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "RfnMonViewer-config.json")
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Монитор ВЧ2 (?правильно нет?): мониторинг резонаторов через Tango")
+    parser = argparse.ArgumentParser(description="Монитор ВЧ2: мониторинг резонаторов через Tango")
     parser.add_argument("--config", default=None,
-                        help="файл конфигурации (по умолчанию RfnMonViewer-config.json в текущей папке)")
+                        help="файл конфигурации (по умолчанию RfnMonViewer-config.json из папки пакета rfn_mon)")
     parser.add_argument("--tango-host", default=None,
-                        help="адрес какой-то базы Tango, например 10.18.113.66:10000")
+                        help="адрес базы Tango, например 10.18.113.66:10000 "
+                             "(по умолчанию TANGO_HOST из окружения, иначе 10.18.113.66:10000)")
     args = parser.parse_args(argv)
 
     if args.tango_host:
